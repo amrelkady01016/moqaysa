@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-let ar=localStorage.getItem("darLang")!=="en", report, listings=[], samples=[], latest, mode="active", ready=false;
+let ar=localStorage.getItem("darLang")!=="en", report, listings=[], samples=[], latest, mode="active", ready=false, listingsAvailable=true;
 const tr=(a,e)=>ar?a:e;
 const n=(v,d=0)=>Number(v).toLocaleString(ar?"ar-EG":"en-GB",{maximumFractionDigits:d});
 const money=v=>n(v)+" "+tr("ج.م.","EGP");
@@ -86,11 +86,15 @@ function browse(){
  else matches.sort((a,b)=>a.asking/a.valuation.price-b.asking/b.valuation.price);
  const valid=[moneyField,minArea,beds,baths].every(el=>el.validity.valid);
  $("list").replaceChildren(...(valid?matches.map(card):[]));
- $("matchCount").textContent=!valid?tr("راجع الحدود المدخلة.","Check the numeric limits."):matches.length?
+ $("matchCount").textContent=mode==="active"&&!listingsAvailable?tr("إعلانات البائعين غير متاحة حاليًا.","Seller listings are currently unavailable."):!valid?tr("راجع الحدود المدخلة.","Check the numeric limits."):matches.length?
   n(matches.length)+" "+(mode==="active"?tr("إعلان منشور مطابق","matching seller listings"):tr("مثال أرشيفي مطابق · الصور توضيحية","matching archived examples · illustrative photos")):
   (mode==="active"&&!data.length?tr("السوق جاهز لأول إعلان. انشر شقتك أو استعرض أمثلة الأرشيف.","Ready for its first listing. Publish an apartment or explore the archive examples."):tr("لا توجد شقق تطابق الشروط الحالية.","No listings match these requirements."));
 }
-async function refresh(){listings=await api("/api/listings");browse()}
+async function refresh(){
+ try{listings=await api("/api/listings");listingsAvailable=true}
+ catch{listingsAvailable=false}
+ if(ready)browse();
+}
 function table(head,rows){
  const wrap=node("div",null,"scroll"),t=node("table"),h=t.createTHead().insertRow();
  head.forEach(v=>h.append(node("th",v)));const body=t.createTBody();
@@ -155,6 +159,6 @@ $("sellerForm").onsubmit=async ev=>{
 window.addEventListener("hashchange",route);
 window.addEventListener("focus",()=>{if(ready)refresh().catch(()=>{})});
 (async()=>{translate();route();try{
- [report,listings,samples]=await Promise.all([api("/api/report"),api("/api/listings"),api("/examples.json")]);
+ [report,samples]=await Promise.all([api("/api/report"),api("/examples.json"),refresh()]);
  mode=listings.length?"active":"demo";ready=true;translate();
 }catch{$("matchCount").textContent=tr("تعذّر تحميل السوق. أعد تحميل الصفحة.","Marketplace unavailable. Reload to retry.")}})();

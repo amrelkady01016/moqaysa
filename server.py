@@ -15,13 +15,12 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import joblib
-import pandas as pd
 from PIL import Image, ImageOps, UnidentifiedImageError
-from train import ROOT,X
+from dar_price_model import apply_catboost_model
+
+ROOT = Path(__file__).resolve().parent
 
 REPORT=json.loads((ROOT/"model/results.json").read_text())
-MODEL=joblib.load(ROOT/"model/price.joblib")
 PRIOR=json.loads((ROOT/"data/priors.json").read_text())
 DATABASE=Path(os.environ.get("DAR_DATABASE",ROOT/"listings.sqlite3"))
 
@@ -47,8 +46,10 @@ def estimate(data):
     if furniture not in ["YES","NO","PARTLY","UNKNOWN"]: raise ValueError("furnishing")
     row=dict(city=city,town=town,locality=locality,furnished=furniture,area_value=number(data.get("area_value"),20,700),
              bedrooms=number(data.get("bedrooms"),0,10,True),bathrooms=number(data.get("bathrooms"),0,10,True))
-    features=dict(row,prior=PRIOR.get(town+"|"+locality,float("nan")))
-    price=math.exp(float(MODEL.predict(pd.DataFrame([features],columns=X))[0]))*row["area_value"]
+    prior = PRIOR.get(town + "|" + locality, float("nan"))
+    numeric = [row["area_value"], row["bedrooms"], row["bathrooms"], prior]
+    categories = [city, town, locality, furniture]
+    price = math.exp(apply_catboost_model(numeric, categories)) * row["area_value"]
     return row,dict(price=round(price),low=round(price*math.exp(-REPORT["radius"])),high=round(price*math.exp(REPORT["radius"])))
 
 def textfield(data,key,limit):

@@ -29,6 +29,7 @@ Open http://127.0.0.1:3000. All model artifacts, charts and anonymized training 
 ## Reproduce
 
 ```sh
+python -m pip install -r requirements-training.txt
 python train.py
 python plot_results.py
 ```
@@ -51,7 +52,8 @@ Select the archive examples to explore listing cards. Publish a listing with con
 ## Vercel
 
 This deployment uses the Flask entry point in `app.py`. Valuation uses the
-original trained models. Create a PostgreSQL database, run `schema.sql` once,
+original CatBoost regressor exported to Python. The deployment does not need
+the training dependencies. Create a PostgreSQL database, run `schema.sql` once,
 and set `DATABASE_URL` (or `POSTGRES_URL`) in the Vercel project environments
 that need seller listings. Keep the database URL in Vercel environment variables.
 Local development with `python server.py` continues to use SQLite. Deploy and

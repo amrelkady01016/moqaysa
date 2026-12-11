@@ -1,3 +1,8 @@
 {
-  "framework": "flask"
+  "framework": "flask",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{web/**,model/results.json,data/priors.json}"
+    }
+  }
 }
