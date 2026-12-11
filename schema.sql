@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS dar_listings (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    owner TEXT NOT NULL,
+    payload JSONB NOT NULL,
+    photo BYTEA
+);
