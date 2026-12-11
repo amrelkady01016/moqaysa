@@ -2,6 +2,8 @@
 import hashlib
 import json
 import os
+from functools import lru_cache
+from pathlib import Path
 
 import psycopg
 from flask import Flask, abort, jsonify, request
@@ -13,10 +15,20 @@ app = Flask(__name__, static_folder="web", static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 4_300_000
 
 
+@lru_cache(maxsize=1)
+def initialize_storage(database_url):
+    schema = Path(__file__).with_name("schema.sql").read_text()
+    with psycopg.connect(database_url, connect_timeout=5) as db:
+        # Serialize the first migration across all Vercel function instances.
+        db.execute("SELECT pg_advisory_xact_lock(201094531, 1)")
+        db.execute(schema)
+
+
 def connect():
     database_url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
     if not database_url:
         abort(503)
+    initialize_storage(database_url)
     return psycopg.connect(database_url, connect_timeout=5)
 
 

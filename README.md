@@ -53,8 +53,8 @@ Select the archive examples to explore listing cards. Publish a listing with con
 
 This deployment uses the Flask entry point in `app.py`. Valuation uses the
 original CatBoost regressor exported to Python. The deployment does not need
-the training dependencies. Create a PostgreSQL database, run `schema.sql` once,
-and set `DATABASE_URL` (or `POSTGRES_URL`) in the Vercel project environments
-that need seller listings. Keep the database URL in Vercel environment variables.
+the training dependencies. Connect a PostgreSQL database using `DATABASE_URL`
+(or `POSTGRES_URL`) in the Vercel project environments that need seller listings.
+Dar applies `schema.sql` on first use with an advisory lock to serialize setup. Keep the database URL in Vercel environment variables.
 Local development with `python server.py` continues to use SQLite. Deploy and
 verify the preview before promoting a production deployment.

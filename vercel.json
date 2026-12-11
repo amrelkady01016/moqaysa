@@ -2,7 +2,7 @@
   "framework": "flask",
   "functions": {
     "app.py": {
-      "includeFiles": "{web/**,model/results.json,data/priors.json}"
+      "includeFiles": "{web/**,model/results.json,data/priors.json,schema.sql}"
     }
   }
 }
