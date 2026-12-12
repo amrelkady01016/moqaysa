@@ -1,7 +1,7 @@
 @font-face{font-family:Cairo;src:url(/arabic.woff2);font-weight:400 900;font-display:swap}
 *{box-sizing:border-box}[hidden]{display:none!important}:root{--ink:#172e30;--muted:#57696a;--teal:#115a58;--paper:#f8f7f2;--line:#dcded5;--gold:#f5cc8e}
 body{margin:0;font:16px/1.55 Cairo,system-ui,sans-serif;background:var(--paper);color:var(--ink)}html[lang=en] body{font-family:system-ui,sans-serif}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
-header,footer{background:#fffdf8;border-block:1px solid var(--line)}nav,footer>div,.heading,.actions{display:flex;align-items:center;justify-content:space-between;gap:16px}nav{min-height:72px}.brand{font-size:24px;font-weight:800;display:flex;gap:10px;align-items:center}.brand img{width:44px;height:44px;display:block;flex:none}.brand span{font-size:1.15em;font-weight:900;line-height:1}
+header,footer{background:#fffdf8;border-block:1px solid var(--line)}nav,footer>div,.heading,.actions{display:flex;align-items:center;justify-content:space-between;gap:16px}nav{min-height:72px}.brand{font-size:24px;font-weight:800;display:flex;gap:10px;align-items:center}.brand img{width:54px;height:54px;display:block;flex:none}.brand span{font-size:1.15em;font-weight:900;line-height:1}
 a{color:var(--teal);text-decoration:none}.navlinks{display:flex;gap:6px 10px;flex-wrap:wrap}.navlinks a{padding:7px 11px;border-radius:9px;font-weight:700;text-decoration:none;transition:background-color .18s,color .18s,box-shadow .18s}
 .navlinks a:hover{background:#f5e9ce;color:#694b16;box-shadow:0 2px 7px #35291524}
 .navlinks a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
