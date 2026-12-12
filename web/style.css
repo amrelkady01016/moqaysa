@@ -23,3 +23,203 @@ section{padding-bottom:28px}.heading{margin:25px 0 14px;flex-wrap:wrap}.heading 
 .ml-matrix table{width:100%;text-align:center}
 .ml-matrix th,.ml-matrix td{padding:8px}
 #prediction-result{min-height:1.75em;margin-block:14px;font-weight:700}
+
+/* Shared surfaces and controls across the marketplace and model pages. */
+:root {
+  --paper: #f6f5ef;
+  --line: #d9dfd7;
+  --surface: #fffef9;
+  --shadow: 0 8px 25px #203a3010;
+}
+
+.wrap {
+  width: min(1280px, calc(100% - 48px));
+}
+
+nav {
+  min-height: 82px;
+}
+
+#lang {
+  background: transparent;
+  border-radius: 999px;
+  min-height: 42px;
+  padding-inline: 18px;
+  white-space: nowrap;
+}
+
+.hero {
+  background:
+    linear-gradient(270deg, #0b2524f5 8%, #123531d9 36%, #12353136 73%),
+    url(/cairo.webp) center 57% / cover;
+  border: 1px solid #163d38;
+  border-radius: 26px;
+  box-shadow: 0 18px 35px #122f2924;
+  margin-block: 28px 36px;
+  min-height: clamp(350px, 38vw, 490px);
+  padding: clamp(28px, 6vw, 80px);
+}
+
+html[dir=ltr] .hero {
+  background-image: linear-gradient(90deg, #0b2524f5 8%, #123531d9 36%, #12353136 73%), url(/cairo.webp);
+}
+
+.hero-inner {
+  max-width: 630px;
+}
+
+.hero small {
+  display: inline-block;
+  border: 1px solid #f5cc8e65;
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: #102d2ac0;
+}
+
+.hero h1 {
+  margin-block: 14px 12px;
+  font-size: clamp(42px, 7vw, 88px);
+}
+
+.hero p {
+  max-width: 41ch;
+  color: #f4f0e5;
+  font-size: clamp(15px, 1.7vw, 19px);
+}
+
+.actions {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 24px;
+}
+
+.actions > * {
+  padding: 11px 18px;
+}
+
+button, .primary, .ghost {
+  transition: background-color .18s, box-shadow .18s, border-color .18s;
+}
+
+.primary:hover:not(:disabled) { background: #0c4744; }
+.hero .primary:hover { background: #ffdda4; }
+.hero .ghost:hover { background: #ffffff20; }
+#lang:hover { background: #f5e9ce; }
+
+.heading {
+  gap: 12px;
+  margin-block: 24px 16px;
+}
+
+.filters, .listing, .panel, .stat {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.filters {
+  padding: clamp(14px, 2vw, 22px);
+}
+
+.fields, .filters { gap: 14px; }
+label { gap: 6px; }
+
+input, select {
+  border-color: #c9d4cb;
+  border-radius: 9px;
+  background: #f7faf6;
+  padding-inline: 12px;
+}
+
+input:hover, select:hover { border-color: #92aaa0; }
+
+.cards, .split, .charts, .scores { gap: 18px; }
+
+.cards .listing img, .cards .noPhoto {
+  display: block;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.cards .noPhoto { display: grid; }
+
+.listing .inner, .panel {
+  padding: clamp(16px, 2.2vw, 26px);
+}
+
+.listing summary {
+  padding-block: 7px;
+  font-weight: 700;
+}
+
+.price {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.result {
+  align-self: start;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #184c46, #102e30);
+  box-shadow: var(--shadow);
+}
+
+.stat { padding: 14px 16px; }
+.stat dd {
+  margin: 4px 0 0;
+  color: var(--teal);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+dialog {
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 80px #0d211f40;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+footer > div { flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  nav { flex-wrap: wrap; padding-block: 10px 12px; }
+  .navlinks { order: 3; width: 100%; }
+}
+
+@media (max-width: 740px) {
+  .wrap { width: calc(100% - 28px); }
+  nav { gap: 10px; }
+  .navlinks { gap: 5px; justify-content: flex-start; }
+  .navlinks a { padding: 6px 9px; font-size: 14px; }
+  .hero {
+    margin-block: 16px 28px;
+    padding: 24px;
+    border-radius: 18px;
+    min-height: 330px;
+    background-position: center, 57% center;
+  }
+  .hero-inner { max-width: 100%; }
+  .hero h1 { font-size: clamp(39px, 9vw, 58px); }
+  .actions > * { padding: 9px 12px; }
+}
+
+@media (max-width: 420px) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding: 19px; }
+  .hero p { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, .primary, .ghost { transition: none; }
+}
+
+@media print {
+  .wrap { width: 100%; }
+  .panel, .stat { box-shadow: none; }
+}
