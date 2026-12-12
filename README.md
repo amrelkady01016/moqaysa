@@ -61,7 +61,7 @@ verify the preview before promoting a production deployment.
 
 ## Course classifier
 
-Open **Model Info**, **Prediction**, or **About** from the main navigation.
+Open **Model Info** or **Prediction** from the main navigation.
 Prediction estimates the probability that an apartment's asking price exceeds
 the training median. The existing CatBoost valuation still predicts a price
 in EGP, while the existing validation page describes the original experiments.
@@ -116,4 +116,3 @@ return HTTP 400.
 | Dar marketplace | Add marketplace screenshot |
 | Model Info and charts | Add evaluation screenshot |
 | Prediction form and result | Add prediction screenshot |
-| About | Add about screenshot |
