@@ -22,7 +22,6 @@ section{padding-bottom:28px}.heading{margin:25px 0 14px;flex-wrap:wrap}.heading 
 .ml-chart{position:relative;min-height:270px}
 .ml-matrix table{width:100%;text-align:center}
 .ml-matrix th,.ml-matrix td{padding:8px}
-#prediction-result{min-height:1.75em;margin-block:14px;font-weight:700}
 
 /* Shared surfaces and controls across the marketplace and model pages. */
 :root {

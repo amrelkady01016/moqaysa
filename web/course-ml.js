@@ -83,78 +83,7 @@ async function modelInfo() {
   redraw();
 }
 
-async function prediction(form) {
-  const status = byId("prediction-result");
-  const button = form.querySelector("button");
-  status.textContent = text("جاري تحميل الخيارات…", "Loading options…");
-  const options = await json("/api/predict/options");
-  const update = (name, values, labels = {}) => {
-    const field = form.elements[name];
-    const current = field.value;
-    field.replaceChildren(...values.map((value) => new Option(labels[value] ?? value, value)));
-    if (values.includes(current)) field.value = current;
-  };
-  function localities() {
-    update("locality", options.locations[form.elements.city.value][form.elements.town.value]);
-  }
-  function towns() {
-    update("town", Object.keys(options.locations[form.elements.city.value]));
-    localities();
-  }
-  let state = "ready";
-  let result;
-  let revision = 0;
-  redraw = () => {
-    update("city", Object.keys(options.locations), arabic ? { Cairo: "القاهرة", Giza: "الجيزة" } : {});
-    update("furnished", options.furnished, arabic ?
-      {YES:"مفروش", NO:"بدون فرش", PARTLY:"فرش جزئي", UNKNOWN:"غير محدد"} :
-      {YES:"Furnished", NO:"Unfurnished", PARTLY:"Partly furnished", UNKNOWN:"Unknown"});
-    towns();
-    if (state === "loading") status.textContent = text("جاري التصنيف…", "Predicting…");
-    else if (state === "error") status.textContent = text("تعذّر التصنيف. راجع المدخلات وحاول تاني.", "Prediction failed. Check your inputs and try again.");
-    else if (state === "done") {
-      const label = result.prediction === "above_threshold" ? text("أعلى من الحد", "Above threshold") : text("عند الحد أو أقل", "At or below threshold");
-      const probability = format(result.probability_above, {style:"percent", maximumFractionDigits:1});
-      status.textContent = text(`${label} · الحد ${format(result.threshold_egp)} ج.م. · احتمال تجاوزه ${probability}`,
-        `${label} · Threshold EGP ${format(result.threshold_egp)} · Probability above threshold ${probability}`);
-    } else status.textContent = "";
-  };
-  form.elements.city.onchange = towns;
-  form.elements.town.onchange = localities;
-  form.addEventListener("input", () => {
-    revision += 1;
-    state = "ready";
-    status.textContent = "";
-  });
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const submitted = revision;
-    const data = Object.fromEntries(new FormData(form));
-    for (const name of ["area_value", "bedrooms", "bathrooms"]) data[name] = Number(data[name]);
-    state = "loading";
-    button.disabled = true;
-    redraw();
-    try {
-      const response = await json("/api/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
-      if (submitted === revision) { result = response; state = "done"; }
-    } catch {
-      if (submitted === revision) state = "error";
-    } finally {
-      button.disabled = false;
-      redraw();
-    }
-  };
-  button.disabled = false;
-  redraw();
-}
-
 translate();
-const form = byId("classification-form");
-if (form) prediction(form).catch(() => {
-  redraw = () => { byId("prediction-result").textContent = text("تعذّر تحميل خيارات التصنيف.", "Could not load prediction options."); };
-  redraw();
-});
 if (byId("roc-chart")) modelInfo().catch(() => {
   redraw = () => { byId("split").textContent = text("تعذّر تحميل نتائج الاختبار.", "Could not load evaluation results."); };
   redraw();
