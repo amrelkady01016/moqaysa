@@ -58,3 +58,62 @@ the training dependencies. Connect a PostgreSQL database using `DATABASE_URL`
 Dar applies `schema.sql` on first use with an advisory lock to serialize setup. Keep the database URL in Vercel environment variables.
 Local development with `python server.py` continues to use SQLite. Deploy and
 verify the preview before promoting a production deployment.
+
+## Course classifier
+
+Open **Model Info**, **Prediction**, or **About** from the main navigation.
+Prediction estimates the probability that an apartment's asking price exceeds
+the training median. The existing CatBoost valuation still predicts a price
+in EGP, while the existing validation page describes the original experiments.
+
+- Dataset: Dar's cleaned Cairo and Giza apartment listing dataset in
+  `data/apartments.csv` (3,524 records). Labels use advertised asking prices.
+- Split: listings before 3 March 2026 are training data (2,484), and listings
+  on or after that date are test data (1,040). The training median is
+  EGP 7,500,000. The positive class is strictly above that median.
+- Preprocessing: one-hot encode city, district, neighborhood and furnishing
+  using training categories. Standardize area, bedrooms and bathrooms using
+  training means and standard deviations. Asking price and date are excluded
+  from the input features.
+- Model: binary logistic regression with a 0.5 probability threshold. The
+  trained weights and preprocessing parameters are saved in
+  `model/model.pkl`. The application uses only this bundled pickle.
+- Test results: accuracy 86.83%, precision 88.37%, recall 87.91%, F1 88.14%,
+  ROC AUC 0.9379. The confusion matrix is `[[394, 67], [70, 509]]`
+  (rows actual, columns predicted, positive class last). Chart.js plots
+  the ROC curve and the confusion counts using `web/classifier-metrics.json`.
+  These scores describe the held-out listings from this dataset.
+
+Run the existing backend and frontend together with Python 3.12:
+
+```sh
+python -m pip install -r requirements.txt
+python server.py
+```
+
+Open http://127.0.0.1:3000. This runs the store using SQLite and serves the
+course pages and ML API from the same origin. The Flask/Vercel deployment uses
+the PostgreSQL connection described above.
+
+To regenerate the classifier and evaluation:
+
+```sh
+python -m pip install -r requirements-training.txt
+python train_classifier.py
+python package_project.py
+```
+
+`POST /api/predict` accepts `city`, `town`, `locality`, `furnished`,
+`area_value`, `bedrooms` and `bathrooms` as JSON. Supported selections come
+from `GET /api/predict/options`. A successful response includes
+`prediction`, `probability_above` and `threshold_egp`. Invalid inputs
+return HTTP 400.
+
+### Screenshots
+
+| Page | Screenshot placeholder |
+| --- | --- |
+| Dar marketplace | Add marketplace screenshot |
+| Model Info and charts | Add evaluation screenshot |
+| Prediction form and result | Add prediction screenshot |
+| About | Add about screenshot |

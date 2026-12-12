@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+from classifier import options, predict
 from dar_price_model import apply_catboost_model
 
 ROOT = Path(__file__).resolve().parent
@@ -88,6 +89,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length",str(len(body)));self.send_header("Cache-Control","no-store");self.end_headers();self.wfile.write(body)
     def do_GET(self):
         path=urlsplit(self.path).path
+        if path=="/api/predict/options":self.json(options());return
         if path=="/api/report":self.json(REPORT);return
         if path=="/api/listings":
             with sqlite3.connect(DATABASE) as db:
@@ -107,6 +109,7 @@ class Handler(SimpleHTTPRequestHandler):
             data=json.loads(self.rfile.read(size))
             if not isinstance(data,dict):raise ValueError("body")
             if self.path=="/api/estimate":self.json(estimate(data)[1])
+            elif self.path=="/api/predict":self.json(predict(data))
             elif self.path=="/api/listings":self.json(publish(data),201)
             elif self.path=="/api/remove":
                 key=hashlib.sha256(textfield(data,"token",100).encode()).hexdigest()

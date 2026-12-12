@@ -9,6 +9,7 @@ import psycopg
 from flask import Flask, abort, jsonify, request
 from PIL import Image
 
+from classifier import options, predict
 from server import REPORT, estimate, publish, textfield
 
 app = Flask(__name__, static_folder="web", static_url_path="")
@@ -126,3 +127,15 @@ def photo(listing_id):
     if not row or row[0] is None:
         abort(404)
     return app.response_class(row[0], mimetype="image/webp")
+
+@app.get("/api/predict/options")
+def classifier_options():
+    return jsonify(options())
+
+
+@app.post("/api/predict")
+def classify_price():
+    try:
+        return jsonify(predict(body()))
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
